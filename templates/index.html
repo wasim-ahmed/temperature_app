@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if weather %}{{ weather.temperature|round|int }}{{ weather.unit }} in {{ weather.name }}{% else %}Current temperature{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hue: {{ hue }};
+      --bg: hsl(var(--hue) 70% 92%);
+      --ink: hsl(var(--hue) 60% 14%);
+      --soft: hsl(var(--hue) 30% 38%);
+      --line: hsl(var(--hue) 40% 78%);
+      --field: hsl(var(--hue) 60% 97%);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: hsl(var(--hue) 45% 11%);
+        --ink: hsl(var(--hue) 80% 92%);
+        --soft: hsl(var(--hue) 25% 68%);
+        --line: hsl(var(--hue) 30% 24%);
+        --field: hsl(var(--hue) 40% 15%);
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(1.25rem, 4vw, 3rem);
+    }
+    form { display: flex; gap: .5rem; max-width: 26rem; }
+    input, button {
+      font: inherit; font-size: 1rem; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: .6rem 1.1rem;
+    }
+    input { flex: 1; background: var(--field); min-width: 0; }
+    button { background: var(--ink); color: var(--bg); border-color: var(--ink); cursor: pointer; font-weight: 500; }
+    input:focus-visible, button:focus-visible { outline: 3px solid var(--soft); outline-offset: 2px; }
+
+    main { align-self: center; padding: 2rem 0; }
+    .place { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 500; margin: 0; }
+    .place span { color: var(--soft); font-weight: 300; }
+    .temp {
+      font-size: clamp(7rem, 28vw, 18rem);
+      font-weight: 800;
+      line-height: .85;
+      letter-spacing: -.06em;
+      margin: .5rem 0 1rem -.04em;
+    }
+    .temp sup { font-size: .3em; font-weight: 300; letter-spacing: 0; vertical-align: .9em; margin-left: .05em; }
+    .temp-row { display: flex; align-items: flex-end; gap: clamp(1rem, 4vw, 3rem); flex-wrap: wrap; }
+    .snowman { width: clamp(5rem, 16vw, 10rem); height: auto; margin-bottom: 1rem; flex-shrink: 0; }
+    .condition { font-size: 1.5rem; margin: 0 0 1.75rem; }
+    dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0; }
+    dt { color: var(--soft); font-size: .95rem; }
+    dd { margin: .15rem 0 0; font-size: 1.25rem; font-weight: 500; }
+    .error { font-size: 1.25rem; max-width: 34rem; line-height: 1.5; }
+    footer { color: var(--soft); font-size: .9rem; }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <form method="get" action="/" role="search">
+      <label for="city" class="sr-only" hidden>City</label>
+      <input id="city" name="city" value="{{ city }}" placeholder="Search a city" aria-label="City" autocomplete="off">
+      <button type="submit">Show temperature</button>
+    </form>
+  </header>
+
+  <main>
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% else %}
+      <p class="place">{{ weather.name }}<span>{% if weather.country %}, {{ weather.country }}{% endif %}</span></p>
+      <div class="temp-row">
+        <div class="temp" aria-label="{{ weather.temperature }} {{ weather.unit }}">{{ weather.temperature|round|int }}<sup>{{ weather.unit }}</sup></div>
+        {% if weather.temperature < 10 %}
+        <svg class="snowman" viewBox="0 0 120 180" role="img" aria-label="Snowman: it's cold out">
+          <title>Snowman: it's cold out</title>
+          <!-- arms -->
+          <path d="M34 98 L8 80 M14 84 L6 88 M86 98 L112 80 M106 84 L114 88" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <!-- body -->
+          <circle cx="60" cy="140" r="36" fill="#fff" stroke="#b9cfe0" stroke-width="2"/>
+          <circle cx="60" cy="92" r="27" fill="#fff" stroke="#b9cfe0" stroke-width="2"/>
+          <circle cx="60" cy="50" r="21" fill="#fff" stroke="#b9cfe0" stroke-width="2"/>
+          <!-- buttons -->
+          <circle cx="60" cy="84" r="3" fill="#2b2b2b"/>
+          <circle cx="60" cy="96" r="3" fill="#2b2b2b"/>
+          <circle cx="60" cy="130" r="3.5" fill="#2b2b2b"/>
+          <!-- scarf -->
+          <path d="M40 66 Q60 76 80 66 L80 73 Q60 83 40 73 Z" fill="#d6453d"/>
+          <path d="M70 72 L74 94 L66 94 L64 74 Z" fill="#b8352e"/>
+          <!-- face -->
+          <circle cx="53" cy="45" r="2.6" fill="#2b2b2b"/>
+          <circle cx="67" cy="45" r="2.6" fill="#2b2b2b"/>
+          <path d="M60 51 L78 55 L60 55 Z" fill="#f28c28"/>
+          <path d="M51 59 Q60 64 69 59" stroke="#2b2b2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- hat -->
+          <rect x="38" y="28" width="44" height="6" rx="2" fill="#2b2b2b"/>
+          <rect x="45" y="6" width="30" height="24" rx="2" fill="#2b2b2b"/>
+          <rect x="45" y="22" width="30" height="5" fill="#d6453d"/>
+        </svg>
+        {% endif %}
+      </div>
+      <p class="condition">{{ weather.condition }}</p>
+      <dl>
+        <div><dt>Feels like</dt><dd>{{ weather.feels_like|round|int }}{{ weather.unit }}</dd></div>
+        <div><dt>Humidity</dt><dd>{{ weather.humidity }}%</dd></div>
+        <div><dt>Wind</dt><dd>{{ weather.wind_speed }} {{ weather.wind_unit }}</dd></div>
+      </dl>
+    {% endif %}
+  </main>
+
+  <footer>
+    {% if weather %}Observed {{ weather.observed_at }} {{ weather.timezone }}. {% endif %}
+    Data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+  </footer>
+</body>
+</html>
