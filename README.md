@@ -1,6 +1,6 @@
 # Current Temperature
 
-A small Flask web app that shows the current temperature and weather conditions for any city in the world. The page's colour changes with the temperature, from icy blue when it's cold to hot red when it's warm, and a snowman appears when it's below 10 °C.
+A small Flask web app that shows the current temperature, weather conditions and local time for any city in the world. The page's colour changes with the temperature, from icy blue when it's cold to hot red when it's warm, and a snowman appears when it's below 10 °C.
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/), a free, open-source API, so **no API key is needed**.
 
@@ -10,6 +10,7 @@ Weather data comes from [Open-Meteo](https://open-meteo.com/), a free, open-sour
 
 - Search for any city by name
 - Current temperature, "feels like" temperature, humidity, wind speed and conditions (clear, rain, snow and so on)
+- A live clock showing the city's current local time and date, which ticks every second
 - Background colour that follows the temperature, in both light and dark mode
 - A JSON API endpoint for use in scripts or other apps
 - Clear error messages for unknown cities or when the weather service can't be reached
@@ -74,9 +75,15 @@ curl "http://127.0.0.1:5000/api/temperature?city=London"
   "wind_unit": "km/h",
   "condition": "Overcast",
   "observed_at": "2026-12-10 13:00",
-  "timezone": "GMT"
+  "timezone": "GMT",
+  "local_time": "13:07:42",
+  "local_date": "Thu 10 Dec",
+  "local_datetime": "2026-12-10T13:07:42",
+  "utc_offset_seconds": 0
 }
 ```
+
+`observed_at` is when the weather was last measured; Open-Meteo rounds it to 15 minutes. The `local_*` fields give the city's current time when you make the request, and `utc_offset_seconds` is the city's offset from UTC.
 
 | Status | Meaning |
 |--------|---------|
@@ -90,7 +97,7 @@ curl "http://127.0.0.1:5000/api/temperature?city=London"
 temperature_app/
 ├── app.py              # Flask app: routes, Open-Meteo calls, temperature colour
 ├── templates/
-│   └── index.html      # The web page (HTML, CSS and snowman SVG)
+│   └── index.html      # The web page (HTML, CSS, snowman SVG and live-clock script)
 ├── docs/
 │   └── screenshot.png  # Screenshot used in this README
 └── requirements.txt    # Python dependencies (Flask, requests)
@@ -101,6 +108,7 @@ temperature_app/
 1. The city name is turned into coordinates with the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api).
 2. Those coordinates are sent to the [Open-Meteo Forecast API](https://open-meteo.com/en/docs) to get the current weather.
 3. The temperature is mapped to a colour hue (−20 °C = blue, 40 °C = red), which sets the page's whole colour scheme.
+4. The city's local time is worked out from the UTC offset the Forecast API returns. The server puts it in the page, then a small inline script keeps it ticking every second in the city's time zone. Without JavaScript, the page shows the time from when it loaded.
 
 ## Notes
 

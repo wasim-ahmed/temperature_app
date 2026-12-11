@@ -64,6 +64,8 @@
     dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0; }
     dt { color: var(--soft); font-size: .95rem; }
     dd { margin: .15rem 0 0; font-size: 1.25rem; font-weight: 500; }
+    #local-clock { font-variant-numeric: tabular-nums; }
+    dd .sub { color: var(--soft); font-size: .95rem; font-weight: 300; }
     .error { font-size: 1.25rem; max-width: 34rem; line-height: 1.5; }
     footer { color: var(--soft); font-size: .9rem; }
     footer a { color: inherit; }
@@ -118,6 +120,7 @@
         <div><dt>Feels like</dt><dd>{{ weather.feels_like|round|int }}{{ weather.unit }}</dd></div>
         <div><dt>Humidity</dt><dd>{{ weather.humidity }}%</dd></div>
         <div><dt>Wind</dt><dd>{{ weather.wind_speed }} {{ weather.wind_unit }}</dd></div>
+        <div><dt>Local time</dt><dd><time id="local-clock" datetime="{{ weather.local_datetime }}" data-offset="{{ weather.utc_offset_seconds }}">{{ weather.local_time }}</time> <span class="sub"><span id="local-date">{{ weather.local_date }}</span> {{ weather.timezone }}</span></dd></div>
       </dl>
     {% endif %}
   </main>
@@ -126,5 +129,27 @@
     {% if weather %}Observed {{ weather.observed_at }} {{ weather.timezone }}. {% endif %}
     Data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
   </footer>
+  {% if weather %}
+  <script>
+    // Keep the "Local time" ticking: server time is the no-JS fallback.
+    (() => {
+      const clock = document.getElementById("local-clock");
+      const date = document.getElementById("local-date");
+      const offsetMs = Number(clock.dataset.offset) * 1000;
+      const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const pad = n => String(n).padStart(2, "0");
+      function tick() {
+        // Shift UTC by the place's offset, then read the UTC fields.
+        const t = new Date(Date.now() + offsetMs);
+        clock.textContent = `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:${pad(t.getUTCSeconds())}`;
+        clock.dateTime = t.toISOString().slice(0, 19);
+        date.textContent = `${DAYS[t.getUTCDay()]} ${pad(t.getUTCDate())} ${MONTHS[t.getUTCMonth()]}`;
+        setTimeout(tick, 1000 - (Date.now() % 1000));  // align to the second
+      }
+      tick();
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>
