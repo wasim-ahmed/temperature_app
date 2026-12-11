@@ -6,6 +6,8 @@ Uses the free, open-source Open-Meteo APIs (no API key needed):
   - Forecast:  https://api.open-meteo.com/v1/forecast
 """
 
+from datetime import datetime, timedelta, timezone
+
 from flask import Flask, render_template, request, jsonify
 import requests
 
@@ -73,6 +75,10 @@ def get_current_weather(city: str) -> dict:
     data = resp.json()
     current = data["current"]
     units = data["current_units"]
+    # Current wall-clock time at the place, from the UTC offset the API reports
+    # for it (timezone=auto). Unlike current["time"], this isn't rounded to 15 min.
+    utc_offset = data.get("utc_offset_seconds", 0)
+    local_now = datetime.now(timezone.utc) + timedelta(seconds=utc_offset)
 
     return {
         **place,
@@ -85,6 +91,10 @@ def get_current_weather(city: str) -> dict:
         "condition": WEATHER_CODES.get(current["weather_code"], "Unknown"),
         "observed_at": current["time"].replace("T", " "),
         "timezone": data.get("timezone_abbreviation", ""),
+        "local_time": local_now.strftime("%H:%M:%S"),
+        "local_date": local_now.strftime("%a %d %b"),
+        "local_datetime": local_now.strftime("%Y-%m-%dT%H:%M:%S"),
+        "utc_offset_seconds": utc_offset,
     }
 
 
