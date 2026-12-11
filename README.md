@@ -4,7 +4,7 @@ A small Flask web app that shows the current temperature, weather conditions and
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/), a free, open-source API, so **no API key is needed**.
 
-![Screenshot of the app showing the temperature in London](docs/screenshot.png)
+![Screenshot of the app showing the temperature and live local time in London](docs/screenshot.png)
 
 ## Features
 
