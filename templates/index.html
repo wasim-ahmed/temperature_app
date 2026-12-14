@@ -48,6 +48,7 @@
     input:focus-visible, button:focus-visible { outline: 3px solid var(--soft); outline-offset: 2px; }
 
     main { align-self: center; padding: 2rem 0; }
+    .greeting { font-size: clamp(1rem, 2.2vw, 1.25rem); font-weight: 300; color: var(--soft); margin: 0 0 .25rem; }
     .place { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 500; margin: 0; }
     .place span { color: var(--soft); font-weight: 300; }
     .temp {
@@ -84,6 +85,7 @@
     {% if error %}
       <p class="error">{{ error }}</p>
     {% else %}
+      <p class="greeting" id="greeting">{{ weather.greeting }}</p>
       <p class="place">{{ weather.name }}<span>{% if weather.country %}, {{ weather.country }}{% endif %}</span></p>
       <div class="temp-row">
         <div class="temp" aria-label="{{ weather.temperature }} {{ weather.unit }}">{{ weather.temperature|round|int }}<sup>{{ weather.unit }}</sup></div>
@@ -135,6 +137,11 @@
     (() => {
       const clock = document.getElementById("local-clock");
       const date = document.getElementById("local-date");
+      const greeting = document.getElementById("greeting");
+      // Same hour ranges as greeting_for_hour() in app.py.
+      const greetingFor = h => h >= 5 && h < 12 ? "Good morning"
+                             : h >= 12 && h < 17 ? "Good afternoon"
+                             : "Good evening";
       const offsetMs = Number(clock.dataset.offset) * 1000;
       const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -144,6 +151,7 @@
         const t = new Date(Date.now() + offsetMs);
         clock.textContent = `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:${pad(t.getUTCSeconds())}`;
         clock.dateTime = t.toISOString().slice(0, 19);
+        greeting.textContent = greetingFor(t.getUTCHours());
         date.textContent = `${DAYS[t.getUTCDay()]} ${pad(t.getUTCDate())} ${MONTHS[t.getUTCMonth()]}`;
         setTimeout(tick, 1000 - (Date.now() % 1000));  // align to the second
       }
