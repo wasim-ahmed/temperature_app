@@ -4,13 +4,14 @@ A small Flask web app that shows the current temperature, weather conditions and
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/), a free, open-source API, so **no API key is needed**.
 
-![Screenshot of the app showing the temperature and live local time in London](docs/screenshot.png)
+![Screenshot of the app greeting "Good morning" and showing the temperature and live local time in London](docs/screenshot.png)
 
 ## Features
 
 - Search for any city by name
 - Current temperature, "feels like" temperature, humidity, wind speed and conditions (clear, rain, snow and so on)
 - A live clock showing the city's current local time and date, which ticks every second
+- A greeting ("Good morning", "Good afternoon" or "Good evening") based on the city's local time
 - Background colour that follows the temperature, in both light and dark mode
 - A JSON API endpoint for use in scripts or other apps
 - Clear error messages for unknown cities or when the weather service can't be reached
@@ -79,11 +80,12 @@ curl "http://127.0.0.1:5000/api/temperature?city=London"
   "local_time": "13:07:42",
   "local_date": "Thu 10 Dec",
   "local_datetime": "2026-12-10T13:07:42",
-  "utc_offset_seconds": 0
+  "utc_offset_seconds": 0,
+  "greeting": "Good afternoon"
 }
 ```
 
-`observed_at` is when the weather was last measured; Open-Meteo rounds it to 15 minutes. The `local_*` fields give the city's current time when you make the request, and `utc_offset_seconds` is the city's offset from UTC.
+`observed_at` is when the weather was last measured; Open-Meteo rounds it to 15 minutes. The `local_*` fields give the city's current time when you make the request, and `utc_offset_seconds` is the city's offset from UTC. `greeting` is "Good morning" from 5:00 to 11:59, "Good afternoon" from 12:00 to 16:59 and "Good evening" otherwise, in the city's local time.
 
 | Status | Meaning |
 |--------|---------|
