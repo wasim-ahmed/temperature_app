@@ -95,7 +95,17 @@ def get_current_weather(city: str) -> dict:
         "local_date": local_now.strftime("%a %d %b"),
         "local_datetime": local_now.strftime("%Y-%m-%dT%H:%M:%S"),
         "utc_offset_seconds": utc_offset,
+        "greeting": greeting_for_hour(local_now.hour),
     }
+
+
+def greeting_for_hour(hour: int) -> str:
+    """Greeting for a local hour (0-23). Keep in sync with greetingFor() in index.html."""
+    if 5 <= hour < 12:
+        return "Good morning"
+    if 12 <= hour < 17:
+        return "Good afternoon"
+    return "Good evening"
 
 
 def temperature_hue(temp_c: float) -> int:
